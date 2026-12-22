@@ -95,6 +95,8 @@
         s = JSON.parse(e.data);
         if (!s.joinUrl) { app.textContent = 'Wrong host key.'; return; }
         deadline = Date.now() + (s.remainingMs || 0);
+        // A page that embeds this screen is told the phase, so it knows when the questions have ended.
+        if (window.parent !== window) window.parent.postMessage({ type: 'finest-quiz', phase: s.phase }, '*');
         render();
       };
     }
