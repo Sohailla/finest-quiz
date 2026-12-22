@@ -1,0 +1,8 @@
+[
+  {"value":"Fineness","definition":"Striving for excellence in every detail","question":"Which picture shows Fineness?","options":["/images/image6.jpg","/images/image4.jpg","/images/image5.jpg"],"correct":0},
+  {"value":"Agility","definition":"Adapting swiftly to industry changes and client needs","question":"Which picture shows Agility?","options":["/images/image7.jpg","/images/image9.jpg","/images/image8.jpg"],"correct":1},
+  {"value":"Ingenuity","definition":"Think creatively, solve problems, and come up with innovative ideas or solutions","question":"Which picture shows Ingenuity?","options":["/images/image7.jpg","/images/image4.jpg","/images/image5.jpg"],"correct":0},
+  {"value":"Reliability","definition":"Dependability in delivering promised results","question":"Which picture shows Reliability?","options":["/images/image11.jpg","/images/image10.jpg","/images/image5.jpg"],"correct":2},
+  {"value":"Commitment","definition":"Dedication to delivering exceptional results","question":"Which picture shows Commitment?","options":["/images/image11.jpg","/images/image8.jpg","/images/image12.jpg"],"correct":1},
+  {"value":"Customer Excellence","definition":"Going above and beyond to exceed client expectations","question":"Which picture shows Customer Excellence?","options":["/images/image14.jpg","/images/image4.jpg","/images/image13.jpg"],"correct":1}
+]

@@ -1,0 +1,75 @@
+:root { --yellow: #ffc040; --navy: #0b2f5b; --ink: #2b2b2b; --green: #1e9e57; --red: #d64535; --gold: #a08146; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; color: var(--ink); background: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+header { background: var(--yellow); padding: 2.5vh 4vw; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+header h1 { font-size: clamp(22px, 3.6vw, 64px); }
+.brand { display: flex; align-items: center; gap: 2vw; font-weight: 700; white-space: nowrap; }
+.people { color: var(--navy); font-size: clamp(14px, 2vw, 36px); }
+.finest { color: var(--gold); font-size: clamp(14px, 2vw, 36px); letter-spacing: .3em; }
+.brand img { height: clamp(40px, 11vh, 130px); }
+.definition { font-size: clamp(16px, 1.8vw, 32px); color: var(--navy); font-weight: 600; max-width: 1200px; }
+main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 3vh 4vw; text-align: center; }
+.hidden { display: none !important; }
+button { font: inherit; font-weight: 700; border: 0; border-radius: 12px; cursor: pointer; }
+.primary { background: var(--navy); color: #fff; padding: 16px 40px; font-size: clamp(18px, 1.8vw, 32px); }
+
+.values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vh 2vw; width: 100%; max-width: 1400px; }
+.values div { border-bottom: 6px solid var(--yellow); padding: 3vh 8px; font-size: clamp(18px, 2.4vw, 44px); font-weight: 700; }
+.join { display: flex; align-items: center; gap: 3vw; text-align: left; font-size: clamp(18px, 1.8vw, 34px); }
+.join img { width: min(28vh, 320px); }
+.join b { color: var(--navy); word-break: break-all; }
+
+.tag { background: var(--yellow); border-radius: 99px; padding: 8px 24px; font-weight: 700; font-size: clamp(14px, 1.6vw, 30px); }
+.question { font-size: clamp(22px, 3.2vw, 58px); max-width: 1500px; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 1.5vw; width: 100%; max-width: 1500px; }
+.option { background: #f2f3f5; color: var(--ink); border-radius: 14px; padding: 3vh 20px; font-size: clamp(16px, 2vw, 36px); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; }
+.option.correct { background: var(--green); color: #fff; }
+.option.wrong { background: var(--red); color: #fff; }
+.option.dim { opacity: .45; }
+.option.picked { outline: 5px solid var(--navy); }
+.timer { font-size: clamp(32px, 4vw, 80px); font-weight: 800; color: var(--navy); }
+.bar { width: 100%; max-width: 1500px; height: 14px; background: #eee; border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--yellow); }
+.board { width: 100%; max-width: 800px; list-style: none; padding: 0; }
+.board li { display: flex; justify-content: space-between; padding: 2vh 24px; border-bottom: 2px solid #eee; font-size: clamp(18px, 2.4vw, 42px); font-weight: 600; }
+
+body.phone header { padding: 14px 16px; }
+body.phone main { justify-content: flex-start; padding: 20px 16px; gap: 16px; }
+body.phone .options { grid-template-columns: 1fr; gap: 12px; }
+body.phone .option { padding: 18px 16px; width: 100%; }
+body.phone input { font: inherit; font-size: 20px; padding: 14px; border: 2px solid #ccc; border-radius: 12px; width: 100%; max-width: 420px; text-align: center; }
+.message { font-size: 20px; font-weight: 700; min-height: 1.4em; }
+
+@media (max-width: 700px) {
+  body:not(.phone) .values, body:not(.phone) .options { grid-template-columns: 1fr 1fr; }
+  .join { flex-direction: column; text-align: center; }
+}
+
+/* TV: everything must fit on one screen, without scrolling. */
+body:not(.phone) { height: 100vh; overflow: hidden; }
+body:not(.phone) header { padding: 1.5vh 4vw; }
+body:not(.phone) .brand img { height: 9vh; }
+body:not(.phone) main { min-height: 0; gap: 1.8vh; padding: 1.5vh 4vw; }
+body:not(.phone) .question { font-size: min(3vw, 4.6vh); line-height: 1.2; }
+body:not(.phone) .options { gap: 1.5vh 1.5vw; }
+body:not(.phone) .option { padding: 1.8vh 20px; font-size: min(2vw, 3.2vh); }
+body:not(.phone) .tag { font-size: min(1.6vw, 2.4vh); padding: .6vh 24px; }
+body:not(.phone) .timer { font-size: min(4vw, 6vh); line-height: 1; }
+body:not(.phone) .definition { font-size: min(1.8vw, 2.8vh); }
+body:not(.phone) .bar { flex: none; height: 1.6vh; }
+
+/* Picture answers, three side by side. */
+body .options { grid-template-columns: repeat(3, 1fr); max-width: 1200px; }
+body .option { flex-direction: column; justify-content: center; }
+.option img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+body:not(.phone) .option { padding: 1.2vh; }
+body:not(.phone) .option img { width: auto; height: 34vh; max-width: 100%; }
+body.phone .options { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+body.phone .option { padding: 6px; }
+body.phone .option.dim img { filter: grayscale(1); }
+
+/* The six values, laid out like the Guiding Principles slide. */
+body:not(.phone) .values.slide { flex: 1; align-content: space-evenly; }
+body:not(.phone) .values.slide div { border: 0; font-size: min(3.4vw, 6vh); }
+body.phone .values { grid-template-columns: 1fr; gap: 8px; }
+body.phone .values div { font-size: 20px; padding: 10px; }

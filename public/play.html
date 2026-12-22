@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guiding Principles Quiz</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="phone">
+  <header><h1>Guiding Principles</h1></header>
+  <main>
+    <form id="join">
+      <p class="message">Type your name to join</p><br>
+      <input id="name" maxlength="24" autocomplete="name" required placeholder="Your name"><br><br>
+      <button class="primary">Join</button>
+      <p class="message" id="error"></p>
+    </form>
+    <div id="game" class="hidden"></div>
+  </main>
+  <script>
+    const form = document.getElementById('join');
+    const game = document.getElementById('game');
+    let id = sessionStorage.getItem('quizPlayer');
+    let source, s, picked = null, pickedFor = -1;
+
+    const el = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+    const post = (url, body) => fetch(url, { method: 'POST', body: JSON.stringify(body) });
+
+    function showForm() {
+      sessionStorage.removeItem('quizPlayer');
+      id = null;
+      source?.close();
+      form.classList.remove('hidden');
+      game.classList.add('hidden');
+    }
+
+    function connect() {
+      form.classList.add('hidden');
+      game.classList.remove('hidden');
+      source = new EventSource('/events?player=' + encodeURIComponent(id));
+      source.onmessage = e => {
+        s = JSON.parse(e.data);
+        if (!s.me) return showForm(); // server was restarted
+        render();
+      };
+    }
+
+    async function answer(choice) {
+      if (picked !== null) return;
+      picked = choice; pickedFor = s.index;
+      render();
+      try {
+        const res = await post('/answer', { id, index: s.index, choice });
+        if (!res.ok) throw new Error();
+      } catch {
+        if (s.phase === 'question') { picked = null; render(); }
+      }
+    }
+
+    function render() {
+      game.replaceChildren();
+      if (s.phase === 'question' || s.phase === 'reveal') {
+        // Forget the old choice when a new question starts. A new round resets it on the intro screen.
+        if (s.index !== pickedFor) picked = null;
+        const mine = s.me.answer ?? picked;
+        game.append(el('div', 'tag', s.value), el('br'), el('h2', 'question', s.question), el('br'));
+        const options = el('div', 'options');
+        s.options.forEach((src, i) => {
+          const button = el('button', 'option');
+          const img = el('img'); img.src = src; img.alt = 'Picture ' + (i + 1);
+          button.append(img);
+          if (i === mine) button.classList.add('picked');
+          if (s.phase === 'reveal') button.classList.add(i === s.correct ? 'correct' : i === mine ? 'wrong' : 'dim');
+          button.disabled = s.phase === 'reveal' || mine !== null;
+          button.onclick = () => answer(i);
+          options.append(button);
+        });
+        const message = s.phase === 'question'
+          ? (mine === null ? 'Choose one answer' : 'Answer sent. Wait for the result.')
+          : mine === null ? "Time is up" : mine === s.correct ? 'Correct! +' + s.me.gained : 'Not correct';
+        game.append(options, el('br'), el('p', 'message', message));
+        if (s.definition) game.append(el('p', 'definition', s.value + ': ' + s.definition));
+      } else if (s.phase === 'intro') {
+        picked = null; pickedFor = -1;
+        const values = el('div', 'values');
+        s.values.forEach(v => values.append(el('div', '', v)));
+        game.append(el('h2', 'question', 'Our Guiding Principles'), values, el('p', 'message', 'The questions start soon.'));
+      } else if (s.phase === 'end') {
+        game.append(el('h2', 'question', 'Well done, ' + s.me.name + '!'), el('br'),
+          el('p', 'message', s.me.score + ' points'), el('p', 'message', 'Your place: ' + s.me.rank + ' of ' + s.players));
+      } else {
+        picked = null; pickedFor = -1;
+        game.append(el('h2', 'question', 'You are in, ' + s.me.name + '!'), el('br'), el('p', 'message', 'Look at the TV screen. The quiz will start soon.'));
+      }
+    }
+
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const error = document.getElementById('error');
+      error.textContent = '';
+      try {
+        const res = await post('/join', { name: document.getElementById('name').value });
+        const data = await res.json();
+        if (!res.ok) { error.textContent = data.error; return; }
+        id = data.id;
+        sessionStorage.setItem('quizPlayer', id);
+        connect();
+      } catch {
+        error.textContent = 'No connection. Please try again.';
+      }
+    };
+
+    if (id) connect();
+  </script>
+</body>
+</html>

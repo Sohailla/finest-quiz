@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guiding Principles Quiz - TV</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Guiding Principles</h1>
+    <div class="brand"><img src="/people.png" alt="When it comes to People"><img src="/finest.png" alt="Finest Hospitality Integrated Solutions"></div>
+  </header>
+  <main id="app">Connecting...</main>
+  <script>
+    const key = new URLSearchParams(location.search).get('key');
+    const app = document.getElementById('app');
+    let s, deadline = 0;
+
+    const el = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+
+    const host = action => fetch('/host', { method: 'POST', body: JSON.stringify({ key, action }) });
+
+    function render() {
+      app.replaceChildren();
+      if (s.phase === 'lobby') {
+        const values = el('div', 'values');
+        s.values.forEach(v => values.append(el('div', '', v)));
+        const join = el('div', 'join');
+        const qr = el('img'); qr.src = '/qr.svg'; qr.alt = 'QR code to join';
+        const info = el('div');
+        info.append(el('p', '', 'Scan the code with your phone, or open'), el('b', '', s.joinUrl), el('p', '', s.players + ' joined'));
+        join.append(qr, info);
+        const start = el('button', 'primary', 'Start quiz');
+        start.onclick = () => host('start');
+        app.append(values, join, start);
+      } else if (s.phase === 'intro') {
+        const values = el('div', 'values slide');
+        s.values.forEach(v => values.append(el('div', '', v)));
+        const bar = el('div', 'bar'); bar.append(el('i'));
+        app.append(values, el('div', 'timer'), bar);
+        tick();
+      } else if (s.phase === 'end') {
+        app.append(el('h2', 'question', 'Winners'));
+        const board = el('ol', 'board');
+        s.top.forEach((p, i) => {
+          const row = el('li');
+          row.append(el('span', '', (i + 1) + '. ' + p.name), el('span', '', p.score));
+          board.append(row);
+        });
+        const again = el('button', 'primary', 'New round');
+        again.onclick = () => host('reset');
+        app.append(board, again);
+      } else {
+        app.append(el('div', 'tag', s.value + '  |  ' + (s.index + 1) + ' of ' + s.total), el('h2', 'question', s.question));
+        const options = el('div', 'options');
+        s.options.forEach((src, i) => {
+          const box = el('div', 'option');
+          const img = el('img'); img.src = src; img.alt = 'Picture ' + (i + 1);
+          box.append(img);
+          if (s.phase === 'reveal') {
+            box.classList.add(i === s.correct ? 'correct' : 'dim');
+            box.append(el('span', '', (i === s.correct ? '✓ ' : '') + s.counts[i]));
+          }
+          options.append(box);
+        });
+        app.append(options);
+        if (s.definition) app.append(el('p', 'definition', s.value + ': ' + s.definition));
+        if (s.phase === 'question') {
+          const bar = el('div', 'bar'); bar.append(el('i'));
+          app.append(el('div', 'timer'), bar, el('p', 'message', s.answered + ' of ' + s.players + ' answered'));
+          tick();
+        }
+      }
+    }
+
+    function tick() {
+      const timer = document.querySelector('.timer');
+      if (!timer) return;
+      const left = Math.max(0, deadline - Date.now());
+      timer.textContent = Math.ceil(left / 1000);
+      document.querySelector('.bar i').style.width = (100 * left / s.durationMs) + '%';
+    }
+    setInterval(tick, 100);
+
+    if (!key) {
+      app.textContent = 'Open the TV screen link that the server printed (it ends with ?key=...).';
+    } else {
+      new EventSource('/events?key=' + encodeURIComponent(key)).onmessage = e => {
+        s = JSON.parse(e.data);
+        if (!s.joinUrl) { app.textContent = 'Wrong host key.'; return; }
+        deadline = Date.now() + (s.remainingMs || 0);
+        render();
+      };
+    }
+  </script>
+</body>
+</html>
